@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Markdown Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#121212;
+color:white;
+padding:20px;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+.editor-container{
+display:flex;
+height:80vh;
+border-radius:12px;
+overflow:hidden;
+}
+
+textarea{
+width:50%;
+padding:15px;
+border:none;
+outline:none;
+resize:none;
+background:#1e1e1e;
+color:white;
+font-size:14px;
+}
+
+.preview{
+width:50%;
+padding:15px;
+background:#222;
+overflow-y:auto;
+}
+
+/* Preview Styling */
+.preview h1{font-size:24px;margin-bottom:10px;}
+.preview h2{font-size:20px;margin-bottom:8px;}
+.preview h3{font-size:18px;margin-bottom:6px;}
+.preview p{margin-bottom:8px;}
+.preview strong{color:#4caf50;}
+.preview em{color:#2196f3;}
+.preview code{
+background:#333;
+padding:4px 6px;
+border-radius:6px;
+color:#ff9800;
+}
+.preview pre{
+background:#000;
+padding:10px;
+border-radius:8px;
+overflow:auto;
+margin-bottom:10px;
+}
+.preview ul{
+margin-left:20px;
+margin-bottom:10px;
+}
+.preview a{
+color:#ff9800;
+text-decoration:none;
+}
+.preview a:hover{
+text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📝 Markdown Editor</h1>
+
+<div class="editor-container">
+<textarea id="markdownInput" placeholder="Write Markdown here..."></textarea>
+<div id="preview" class="preview"></div>
+</div>
+
+<script>
+const input = document.getElementById("markdownInput");
+const preview = document.getElementById("preview");
+
+/* Load saved content */
+window.onload = function(){
+input.value = localStorage.getItem("markdownContent") || "";
+updatePreview();
+};
+
+input.addEventListener("input",()=>{
+localStorage.setItem("markdownContent", input.value);
+updatePreview();
+});
+
+function updatePreview(){
+
+let text = input.value;
+
+/* Code blocks */
+text = text.replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
+
+/* Headings */
+text = text.replace(/^### (.*$)/gim, "<h3>$1</h3>");
+text = text.replace(/^## (.*$)/gim, "<h2>$1</h2>");
+text = text.replace(/^# (.*$)/gim, "<h1>$1</h1>");
+
+/* Bold */
+text = text.replace(/\*\*(.*?)\*\*/gim, "<strong>$1</strong>");
+
+/* Italic */
+text = text.replace(/\*(.*?)\*/gim, "<em>$1</em>");
+
+/* Links */
+text = text.replace(/\[(.*?)\]\((.*?)\)/gim, "<a href='$2' target='_blank'>$1</a>");
+
+/* Unordered List */
+text = text.replace(/^\- (.*$)/gim, "<li>$1</li>");
+text = text.replace(/(<li>.*<\/li>)/gim, "<ul>$1</ul>");
+
+/* Line breaks */
+text = text.replace(/\n/g, "<br>");
+
+preview.innerHTML = text;
+}
+</script>
+
+</body>
+</html>
